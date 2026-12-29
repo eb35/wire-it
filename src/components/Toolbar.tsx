@@ -1,7 +1,7 @@
 import { UserButton } from "@clerk/clerk-react";
 import { useRef, useState } from "react";
 import { parseProject } from "../domain/project";
-import { clerkEnabled } from "../lib/clerk";
+import { isClerkEnabled } from "../lib/clerk";
 import { exportDiagramPng, exportDiagramSvg, type ExportTheme } from "../lib/exportDiagram";
 import { downloadJson } from "../lib/downloadJson";
 import { useDiagramStore, type SaveStatus } from "../store/useDiagramStore";
@@ -152,7 +152,7 @@ export function Toolbar() {
       />
       {error ? <span className="text-xs text-red-400">{error}</span> : null}
       <p className="ml-auto hidden text-[11px] text-zinc-500 md:block">{saveLabel(saveStatus)}</p>
-      {clerkEnabled ? (
+      {isClerkEnabled() ? (
         <div className="ml-2 flex items-center">
           <UserButton />
         </div>

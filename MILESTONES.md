@@ -24,32 +24,36 @@ A working dark-mode React app you can run locally.
 
 Reshape the palette and the things you drop on the board: panel that looks like a panel, gang-sized boxes, devices that go *into* boxes, draggable / reattachable cables, and an off-drawing stub. Details are in [MILESTONE-1-TWEAKS.md](./MILESTONE-1-TWEAKS.md). Leftover routing and look polish rides with editor reliability.
 
-## Milestone 2 — Host and accounts (in progress)
+## Milestone 2 — Host and accounts (done)
 
 Lock the app behind login and stop storing the only copy of a drawing in the browser.
 
 - Cloudflare Worker + static SPA at `wire.therobhenry.com`
-- Clerk **email/password**, **invite-only** (public sign-up off)
+- Clerk **email/password**, **invite-only** (public sign-up off), configured at runtime via `/api/config`
 - Many named drawings per user, saved in Cloudflare D1, keyed by Clerk `userId`
 - Debounced cloud autosave; `localStorage` is a cache, not the source of truth
 - First login can upload drawings already in this browser
-- Milestone 1 export/import stays as the backup and share path
+- Milestone 1 export/import stays as the backup and share path, plus whole-drawing crisp SVG and high-res PNG export (light or dark)
 - Safer local load: never replace an existing library with the sample kitchen
 
-Out of scope here: OAuth, box internals, sharing links.
+Out of scope here: OAuth, sharing links.
 
-## Milestone 3 — Box internals
+## Milestone 3 — Box internals (first pass done)
 
 Double-click a box to zoom into how individual conductors land.
 
-- Incoming cable stubs (black, white, red, ground, and extras)
-- Connect a conductor to a device terminal or to a wire-nut group
-- 3-way / 4-way travelers as first-class connections
-- Data stays attached to `{ cableId, conductor }` from the floor-plan graph
+- Incoming cable stubs (black, white, red, ground) on a dark interactive canvas
+- Drag conductor tips onto device terminals or wire-nut groups; click or drop on empty space to disconnect
+- Drag spare nut tips to create pigtails, with routing around device housings
+- 3-way / 4-way travelers and GFCI LINE/LOAD terminals supported
+- Data stored in Project v4 (`nuts`, `splices`, `pigtails`) attached to `{ cableId, conductor }` from the floor-plan graph
+- Printable **Job cards** (`PNG this box` / `All job cards`) plus a conductor landing table
 
-## Milestone 4 — Editor reliability
+Further box-internals polish rides alongside Milestone 4.
 
-- Remaining cable attach, landing, and route bugs
+## Milestone 4 — Editor reliability (next)
+
+- Remaining cable attach, landing, route, and box-internals polish
 - Comprehensive undo/redo history
 
 ## Milestone 5 — OAuth

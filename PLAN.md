@@ -32,7 +32,7 @@ See [MILESTONES.md](./MILESTONES.md) for the numbered roadmap. See [MILESTONE-1-
 - Cloudflare Worker serves the SPA and `/api`
 - Cloudflare D1 stores each user's drawings
 - `localStorage` is a cache and the local-dev fallback
-- JSON export/import; PNG export (light or dark)
+- JSON export/import; vector SVG and high-res PNG export (light or dark); box job-card PNG export
 - Vitest for domain helpers
 
 Hosted at `wire.therobhenry.com`.
@@ -56,37 +56,26 @@ That data never leaves this browser. A different device, a cleared site, or a pa
 - Edits save to `localStorage` immediately and debounce a PUT to `/api/drawings/:id`
 - First sign-in can upload whatever was already in this browser
 
-## Milestone 1 — done
+## Shipped so far
 
-A working dark-mode editor you can run locally:
-
-- Palette, canvas, and inspector
-- Named, freely placed panels, boxes, fixtures, and notes
-- Device types on boxes (outlet, GFCI, single-pole, 3-way, 4-way, light)
-- Typed cables (`14/2` through `10/3`) between boxes; several cables can land on one box
-- On-wire text repeats along the run: type always, plus an optional user label
-- Orthogonal (90°) cable routes with draggable pressure points
-- End labels at each box (`A1` / `To B2`) plus repeating type along the run
-- Draw a cable by dragging from a node on one box to a node on another
-- Wire color: default by gauge, plus a small palette
-- Several local drawings (no account) with autosave
-- Export / import JSON; export PNG in light or dark
-- Sample “Kitchen lighting” drawing on first load
+- **Milestone 1 + tweaks:** Floor-plan cable editor — palette (locations, devices, draggable cables), 1/2/3-gang boxes, load-center panels with numbered breakers, off-drawing stubs, notes, rounded 90° auto-routing with editable bends, loose ends, on-wire labels, and end labels (`A1` / `To B2`).
+- **Milestone 2 — Host and accounts:** Hosted at `wire.therobhenry.com` via Cloudflare Worker + D1 + invite-only Clerk auth. The SPA loads `CLERK_PUBLISHABLE_KEY` from `/api/config` at runtime, caches edits locally, debounces saves to `/api/drawings/:id`, and offers to upload existing local drawings on first sign-in.
+- **Crisp export:** Whole-drawing vector SVG and high-res PNG export in light or dark.
+- **Milestone 3 — Box internals (first pass):** Double-click any box to wire incoming conductors onto device terminals or wire nuts, drag spare nut tips to create pigtails, route conductors cleanly around devices, and export/print box job cards.
 
 ## Later (not built yet)
 
-1. **Box internals** — zoom into a box; splice black / white / red / ground to terminals or wire-nuts
-2. **Editor reliability** — remaining cable bugs; undo/redo
-3. **OAuth** — Clerk social providers, same user id
-4. **Light / dark mode** — in-app theme (PNG export already has light and dark)
-5. **Custom colors** — user colors for wires, boxes, notes, and more
-6. **Richer devices** — dimmer, fan, multi-gang boxes
-7. **House context** — floor-plan underlay, rooms, multiple pages
-8. **Share and print** — shareable JSON, print view
-9. **More tldraw-like markup** — pen and non-cable arrows, if notes are not enough
+1. **Editor reliability** — remaining cable/internals bugs; comprehensive undo/redo
+2. **OAuth** — Clerk social providers, same user id
+3. **Light / dark mode** — in-app theme (SVG/PNG export already has light and dark)
+4. **Custom colors** — user colors for wires, boxes, notes, and more
+5. **Richer devices** — dimmer, fan, and more fixture types
+6. **House context** — floor-plan underlay, rooms, multiple pages
+7. **Share and print** — shareable JSON, print view
+8. **More tldraw-like markup** — pen and non-cable arrows, if notes are not enough
 
 ## Data model (kept stable on purpose)
 
-Project JSON is versioned so later box-internals and accounts can be added without breaking saved files. A cable catalog already lists conductors (`12/2` → black, white, ground) even though milestone 1 does not draw them.
+Project JSON is versioned (currently **v4**, with automatic migration from v1–v3) so saved files keep opening across releases. Version 4 stores box-level `nuts`, `splices`, and `pigtails` tied to `{ cableId, conductor }` from the floor-plan graph.
 
 On-wire text is `type` plus optional `label` (`12/2  from brk 29`). Breaker numbers live in the label, not a separate field.
