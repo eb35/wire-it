@@ -15,10 +15,18 @@ type Variables = {
 
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
+const PUBLIC_API_PATHS = new Set(["/api/health", "/api/config"]);
+
 app.get("/api/health", (c) => c.json({ ok: true }));
 
+app.get("/api/config", (c) => {
+  const key = c.env.CLERK_PUBLISHABLE_KEY ?? "";
+  const clerkPublishableKey = key.startsWith("pk_") ? key : null;
+  return c.json({ clerkPublishableKey }, 200, { "Cache-Control": "no-store" });
+});
+
 app.use("/api/*", async (c, next) => {
-  if (c.req.path === "/api/health") {
+  if (PUBLIC_API_PATHS.has(c.req.path)) {
     await next();
     return;
   }

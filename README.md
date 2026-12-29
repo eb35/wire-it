@@ -2,7 +2,7 @@
 
 Document real household Romex runs: labeled boxes, typed cables you can bend and color, and notes on a canvas. Dark mode for now. This is a documentation sketch, not a wiring or code guide.
 
-**What is already built:** milestone 1 plus the palette/box tweaks — a React editor with multiple drawings, export/import, and PNG export in light or dark. **What is in progress:** [host and accounts](./MILESTONES.md) — Clerk login and Cloudflare D1 so drawings survive beyond this browser. **What comes next:** box internals, undo/redo, OAuth, and more. Details are in [PLAN.md](./PLAN.md) and [MILESTONES.md](./MILESTONES.md).
+**What is already built:** the floor-plan cable editor + palette/box tweaks, crisp vector SVG and high-res PNG export (light or dark), invite-only Clerk login with Cloudflare Worker + D1 cloud saves, and a first pass of the box-internals editor (conductors, device terminals, wire nuts, pigtails, and printable job cards). **What comes next:** editor reliability (undo/redo and routing polish), OAuth, in-app light/dark mode, and more. Details are in [PLAN.md](./PLAN.md) and [MILESTONES.md](./MILESTONES.md).
 
 ## Getting started
 
@@ -38,9 +38,9 @@ With Clerk keys (see below), you get a login screen and cloud saves.
 ## How to use it
 
 - **Palette (left):** drag a panel, 1/2/3-gang box, off-drawing stub, or note onto the canvas. Drag a device into a box. Drag a cable type onto or near a box to start a run (or click the type, then connect two boxes).
-- **Canvas:** drag boxes anywhere. Each box has a short code (A, B, …). Select a cable and drag the round pressure points — runs stay at 90 degrees. Drag a cable end onto another box to move that run. End labels read like `A1` / `To B2`.
+- **Canvas:** drag boxes anywhere. Each box has a short code (A, B, …). Select a cable and drag the round pressure points — runs stay at 90 degrees. Drag a cable end onto another box to move that run. End labels read like `A1` / `To B2`. Double-click a box to open **box internals** (land conductors on terminals or wire nuts, drag spare nut tips to create pigtails, and export job cards).
 - **Inspector (right):** rename a box, set its code, gangs, and devices (or panel breaker labels), set each end’s port number, and change cable type or color.
-- **Toolbar:** name the drawing, switch or create drawings, export JSON or a PNG (light or dark), import a JSON drawing.
+- **Toolbar:** name the drawing, switch or create drawings, export JSON, SVG, or PNG (light or dark), import a JSON drawing.
 
 The first launch loads a sample **Kitchen lighting** drawing so the board is not empty.
 
@@ -71,13 +71,7 @@ This repo cannot log into Cloudflare or Clerk for you. Create the accounts, put 
 4. In **API keys**, copy:
    - Publishable key (`pk_test_…` / later `pk_live_…`)
    - Secret key (`sk_test_…` / later `sk_live_…`)
-5. Put them in two gitignored files at the repo root:
-
-   `.env`
-
-   ```
-   VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
-   ```
+5. Put them in a gitignored `.dev.vars` file at the repo root (the Worker serves the publishable key to the SPA at runtime via `/api/config`):
 
    `.dev.vars`
 
@@ -85,6 +79,8 @@ This repo cannot log into Cloudflare or Clerk for you. Create the accounts, put 
    CLERK_SECRET_KEY=sk_test_...
    CLERK_PUBLISHABLE_KEY=pk_test_...
    ```
+
+   An optional `.env` with `VITE_CLERK_PUBLISHABLE_KEY=pk_test_...` is only needed as a fallback if you run the client without the Worker.
 
 6. In Clerk **Configure → Domains** (or allowed origins), add:
    - `http://localhost:5173`
@@ -123,8 +119,4 @@ npx wrangler secret put CLERK_SECRET_KEY
 npx wrangler secret put CLERK_PUBLISHABLE_KEY
 ```
 
-Rebuild with a **live** `VITE_CLERK_PUBLISHABLE_KEY` in `.env` before the production deploy so the login widget talks to the live Clerk instance.
-
-### 3. What can wait
-
-Code, the login screen, the drawings API, D1 schema, and safer browser storage. Once Clerk keys exist in `.env` / `.dev.vars`, local login works without Cloudflare. Cloud saves need `wrangler login` plus the D1 database.
+Because the frontend loads `CLERK_PUBLISHABLE_KEY` from `/api/config` at runtime, Cloudflare Git auto-deploys pick up your live Clerk config automatically — no build-time `VITE_CLERK_PUBLISHABLE_KEY` env var is required.

@@ -1,11 +1,11 @@
 import { SignedIn, SignedOut } from "@clerk/clerk-react";
-import { clerkEnabled } from "./lib/clerk";
+import { isClerkEnabled } from "./lib/clerk";
 import { CloudSession } from "./components/CloudSession";
 import { Editor } from "./components/Editor";
 import { SignInScreen } from "./components/SignInScreen";
 
 export function App() {
-  if (!clerkEnabled) {
+  if (!isClerkEnabled()) {
     return <Editor />;
   }
 
